@@ -61,8 +61,9 @@ public struct CloudflareTransport: SpeedTestTransport {
                 group.addTask {
                     while clock.now < deadline {
                         let bytes = try await transfer()
-                        let elapsed = Double((clock.now - start).components.seconds)
-                                    + Double((clock.now - start).components.attoseconds) / 1e18
+                        let d = clock.now - start
+                        let elapsed = Double(d.components.seconds)
+                                    + Double(d.components.attoseconds) / 1e18
                         await accumulator.add(bytes: bytes, at: elapsed)
                     }
                 }

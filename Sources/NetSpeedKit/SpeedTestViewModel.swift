@@ -16,6 +16,7 @@ public final class SpeedTestViewModel: ObservableObject {
         self.tester = tester
         self.settings = settings
         self.result = settings.lastResult
+        applyAutoRefresh()
     }
 
     // MARK: Display passthroughs
