@@ -42,10 +42,10 @@ private struct TestingBolt: View {
 
     var body: some View {
         if #available(macOS 14.0, *) {
-            Image(systemName: "bolt.horizontal.fill")
+            Image(systemName: "bolt.fill")
                 .symbolEffect(.pulse, isActive: isRunning)
         } else {
-            Image(systemName: "bolt.horizontal.fill")
+            Image(systemName: "bolt.fill")
         }
     }
 }
