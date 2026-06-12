@@ -22,7 +22,7 @@ public struct SpeedTestResult: Equatable, Sendable, Codable {
 public extension SpeedTestResult {
     /// Compact text shown in the menu bar next to the bolt icon, e.g. "142↓".
     var menuBarText: String {
-        guard let d = downloadMbps else { return "—" }
+        guard let d = downloadMbps, d.isFinite else { return "—" }
         return "\(Int(d.rounded()))↓"
     }
 
@@ -30,12 +30,12 @@ public extension SpeedTestResult {
     var uploadText: String { Self.mbpsText(uploadMbps) }
 
     var pingText: String {
-        guard let ms = latencyMs else { return "—" }
+        guard let ms = latencyMs, ms.isFinite else { return "—" }
         return "\(Int(ms.rounded())) ms"
     }
 
     private static func mbpsText(_ value: Double?) -> String {
-        guard let v = value else { return "—" }
+        guard let v = value, v.isFinite else { return "—" }
         return "\(Int(v.rounded())) Mbps"
     }
 }

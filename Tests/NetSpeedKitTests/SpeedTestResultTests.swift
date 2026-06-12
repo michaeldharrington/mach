@@ -24,3 +24,17 @@ import Foundation
     #expect(empty.uploadText == "—")
     #expect(empty.pingText == "—")
 }
+
+@Test func menuBarTextRoundsUp() {
+    let r = SpeedTestResult(downloadMbps: 141.6, timestamp: Date(timeIntervalSince1970: 0))
+    #expect(r.menuBarText == "142↓")
+}
+
+@Test func nonFiniteMetricsRenderAsDash() {
+    let r = SpeedTestResult(downloadMbps: .nan, uploadMbps: .infinity,
+                            latencyMs: .nan, timestamp: Date(timeIntervalSince1970: 0))
+    #expect(r.menuBarText == "—")
+    #expect(r.downloadText == "—")
+    #expect(r.uploadText == "—")
+    #expect(r.pingText == "—")
+}
