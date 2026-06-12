@@ -28,9 +28,24 @@ struct NetSpeedApp: App {
         MenuBarExtra {
             MenuContentView(vm: vm, autoRefresh: autoRefreshInitial)
         } label: {
-            Image(systemName: "bolt.horizontal.fill")
+            TestingBolt(isRunning: vm.isRunning)
             Text(vm.menuBarText)
         }
         .menuBarExtraStyle(.menu)
+    }
+}
+
+/// The menu-bar bolt icon. Pulses while a speed test is running (macOS 14+);
+/// falls back to a static bolt on macOS 13.
+private struct TestingBolt: View {
+    let isRunning: Bool
+
+    var body: some View {
+        if #available(macOS 14.0, *) {
+            Image(systemName: "bolt.horizontal.fill")
+                .symbolEffect(.pulse, isActive: isRunning)
+        } else {
+            Image(systemName: "bolt.horizontal.fill")
+        }
     }
 }
