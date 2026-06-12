@@ -23,6 +23,10 @@ public struct SpeedTestEngine: SpeedTester {
         let latency = await attempt {
             networkLatencyMs(samples: try await transport.pingSamples(count: config.pingCount))
         }
+        if Task.isCancelled {
+            onPhase(.finished)
+            return SpeedTestResult(latencyMs: latency, timestamp: now())
+        }
 
         onPhase(.download)
         let download = await attempt {
@@ -30,6 +34,10 @@ public struct SpeedTestEngine: SpeedTester {
                 samples: try await transport.downloadSamples(duration: config.testDuration,
                                                              parallel: config.parallel),
                 warmup: config.warmup)
+        }
+        if Task.isCancelled {
+            onPhase(.finished)
+            return SpeedTestResult(downloadMbps: download, latencyMs: latency, timestamp: now())
         }
 
         onPhase(.upload)

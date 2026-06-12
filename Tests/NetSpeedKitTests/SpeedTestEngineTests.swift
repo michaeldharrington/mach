@@ -57,6 +57,35 @@ private let fixedDate = Date(timeIntervalSince1970: 1_000)
     #expect(result.uploadMbps == 10)
 }
 
+@Test func engineStopsEarlyWhenCancelled() async {
+    // A transport that cancels the current task during the download phase,
+    // so the engine should skip the upload phase entirely.
+    struct CancellingTransport: SpeedTestTransport {
+        func pingSamples(count: Int) async throws -> [PingSample] {
+            [PingSample(rttSeconds: 0.02, serverMs: nil)]
+        }
+        func downloadSamples(duration: TimeInterval, parallel: Int) async throws -> [ThroughputSample] {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return [ThroughputSample(cumulativeBytes: 0, elapsed: 0),
+                    ThroughputSample(cumulativeBytes: 12_500_000, elapsed: 1)]
+        }
+        func uploadSamples(duration: TimeInterval, parallel: Int) async throws -> [ThroughputSample] {
+            Issue.record("upload should not run after cancellation")
+            return []
+        }
+    }
+
+    let engine = SpeedTestEngine(transport: CancellingTransport(),
+                                 config: makeConfig(), now: { fixedDate })
+    let phases = LockedBox<[SpeedTestPhase]>([])
+    let result = await Task { await engine.run { p in phases.mutate { $0.append(p) } } }.value
+
+    #expect(result.uploadMbps == nil)
+    #expect(phases.value.contains(.download))
+    #expect(!phases.value.contains(.upload))
+    #expect(phases.value.last == .finished)
+}
+
 /// Tiny thread-safe box so the @Sendable phase callback can record into it.
 final class LockedBox<T>: @unchecked Sendable {
     private let lock = NSLock()
