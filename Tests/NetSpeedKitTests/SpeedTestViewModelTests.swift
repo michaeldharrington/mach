@@ -46,3 +46,24 @@ import Foundation
     #expect(vm.isRunning == false)
     #expect(vm.result?.downloadMbps == 50)
 }
+
+@MainActor
+@Test func startWhileFirstRunInFlightDiscardsFirstResult() async {
+    // The first run is still sleeping when the second start() cancels it.
+    // Only the second (winning) run's result should be persisted, and the
+    // cancelled run's result must never appear.
+    let winner = SpeedTestResult(downloadMbps: 200, timestamp: Date(timeIntervalSince1970: 10))
+    let cancelledMarker = SpeedTestResult(downloadMbps: 1, timestamp: Date(timeIntervalSince1970: 11))
+    let settings = InMemorySettingsStore()
+    let vm = SpeedTestViewModel(
+        tester: SlowFakeTester(result: winner, cancelledResult: cancelledMarker),
+        settings: settings)
+
+    vm.start()                 // run A begins sleeping
+    await vm.runAndWait()      // start() again cancels A, awaits B
+
+    #expect(vm.isRunning == false)
+    #expect(vm.result == winner)
+    #expect(vm.result?.downloadMbps != 1)   // the cancelled run never wins
+    #expect(settings.lastResult == winner)
+}

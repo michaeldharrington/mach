@@ -35,7 +35,10 @@ public final class SpeedTestViewModel: ObservableObject {
         currentTask = Task { [weak self] in
             guard let self else { return }
             let r = await self.tester.run { _ in }
-            if Task.isCancelled { return }
+            if Task.isCancelled {
+                self.isRunning = false
+                return
+            }
             self.result = r
             self.settings.lastResult = r
             self.isRunning = false
