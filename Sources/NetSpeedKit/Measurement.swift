@@ -19,3 +19,17 @@ public func steadyStateMbps(samples: [ThroughputSample], warmup: TimeInterval) -
     return mbps(bytes: last.cumulativeBytes - baseBytes,
                 seconds: last.elapsed - baseElapsed)
 }
+
+/// Median network latency in ms: per-sample (RTT − server processing), clamped at 0.
+public func networkLatencyMs(samples: [PingSample]) -> Double {
+    guard !samples.isEmpty else { return 0 }
+    let values = samples
+        .map { max(0, $0.rttSeconds * 1000 - ($0.serverMs ?? 0)) }
+        .sorted()
+    let mid = values.count / 2
+    if values.count % 2 == 1 {
+        return values[mid]
+    } else {
+        return (values[mid - 1] + values[mid]) / 2
+    }
+}
