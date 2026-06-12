@@ -1204,7 +1204,7 @@ struct MenuContentView: View {
         Divider()
 
         Toggle("Auto-refresh", isOn: $autoRefresh)
-            .onChange(of: autoRefresh) { _, newValue in
+            .onChange(of: autoRefresh) { newValue in   // single-param form for macOS 13; two-param onChange requires macOS 14
                 vm.setAutoRefresh(enabled: newValue)
             }
 
