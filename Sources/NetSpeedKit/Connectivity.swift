@@ -20,11 +20,13 @@ public final class ConnectivityMonitor {
     /// active interface type changes; hop to the main actor before touching UI.
     public func start(onChange: @escaping @Sendable (ConnectionType) -> Void) {
         monitor.pathUpdateHandler = { path in
+            // Check wired first: when both are connected (e.g. a laptop on a
+            // dock), macOS routes over Ethernet, so that's the "active" link.
             let type: ConnectionType
-            if path.usesInterfaceType(.wifi) {
-                type = .wifi
-            } else if path.usesInterfaceType(.wiredEthernet) {
+            if path.usesInterfaceType(.wiredEthernet) {
                 type = .wired
+            } else if path.usesInterfaceType(.wifi) {
+                type = .wifi
             } else {
                 type = .other
             }
