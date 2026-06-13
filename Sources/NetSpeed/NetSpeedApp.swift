@@ -16,36 +16,43 @@ struct NetSpeedApp: App {
 
     @StateObject private var vm: SpeedTestViewModel
     private let autoRefreshInitial: Bool
+    private let monitor = ConnectivityMonitor()
 
     init() {
         let settings = UserDefaultsSettingsStore()
         autoRefreshInitial = settings.autoRefreshEnabled
         let engine = SpeedTestEngine(transport: CloudflareTransport())
-        _vm = StateObject(wrappedValue: SpeedTestViewModel(tester: engine, settings: settings))
+        let viewModel = SpeedTestViewModel(tester: engine, settings: settings)
+        _vm = StateObject(wrappedValue: viewModel)
+        monitor.start { type in
+            Task { @MainActor in viewModel.updateConnection(type) }
+        }
     }
 
     var body: some Scene {
         MenuBarExtra {
             MenuContentView(vm: vm, autoRefresh: autoRefreshInitial)
         } label: {
-            TestingBolt(isRunning: vm.isRunning)
+            TestingBolt(systemName: vm.iconSystemName, isRunning: vm.isRunning)
             Text(vm.menuBarText)
         }
         .menuBarExtraStyle(.menu)
     }
 }
 
-/// The menu-bar bolt icon. Pulses while a speed test is running (macOS 14+);
-/// falls back to a static bolt on macOS 13.
+/// The menu-bar icon. Pulses while a speed test is running (macOS 14+);
+/// falls back to a static image on macOS 13. The symbol name reflects either
+/// the bolt (testing) or the active connection type.
 private struct TestingBolt: View {
+    let systemName: String
     let isRunning: Bool
 
     var body: some View {
         if #available(macOS 14.0, *) {
-            Image(systemName: "bolt.fill")
+            Image(systemName: systemName)
                 .symbolEffect(.pulse, isActive: isRunning)
         } else {
-            Image(systemName: "bolt.fill")
+            Image(systemName: systemName)
         }
     }
 }

@@ -48,6 +48,34 @@ import Foundation
 }
 
 @MainActor
+@Test func iconReflectsConnectionTypeWhenIdle() {
+    let vm = SpeedTestViewModel(tester: FakeTester(result: SpeedTestResult(timestamp: Date())),
+                                settings: InMemorySettingsStore())
+    #expect(vm.iconSystemName == "bolt.fill")   // default .other before any reading
+    vm.updateConnection(.wifi)
+    #expect(vm.iconSystemName == "wifi")
+    vm.updateConnection(.wired)
+    #expect(vm.iconSystemName == "cable.connector")
+    vm.updateConnection(.other)
+    #expect(vm.iconSystemName == "bolt.fill")
+}
+
+@MainActor
+@Test func iconIsBoltWhileTesting() async {
+    // While a (slow) test runs, the icon is the bolt even on wifi; reverts after.
+    let slow = SlowFakeTester(
+        result: SpeedTestResult(downloadMbps: 10, timestamp: Date(timeIntervalSince1970: 1)),
+        cancelledResult: SpeedTestResult(timestamp: Date(timeIntervalSince1970: 2)))
+    let vm = SpeedTestViewModel(tester: slow, settings: InMemorySettingsStore())
+    vm.updateConnection(.wifi)
+    vm.start()
+    #expect(vm.isRunning == true)
+    #expect(vm.iconSystemName == "bolt.fill")
+    await vm.runAndWait()
+    #expect(vm.iconSystemName == "wifi")
+}
+
+@MainActor
 @Test func startWhileFirstRunInFlightDiscardsFirstResult() async {
     // The first run is still sleeping when the second start() cancels it.
     // Only the second (winning) run's result should be persisted, and the

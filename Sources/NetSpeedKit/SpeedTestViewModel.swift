@@ -6,6 +6,7 @@ public final class SpeedTestViewModel: ObservableObject {
     @Published public private(set) var result: SpeedTestResult?
     @Published public private(set) var isRunning = false
     @Published public private(set) var status = "Ready"
+    @Published public private(set) var connectionType: ConnectionType = .other
 
     private let tester: any SpeedTester
     private let settings: SettingsStore
@@ -25,6 +26,24 @@ public final class SpeedTestViewModel: ObservableObject {
     public var downloadText: String { result?.downloadText ?? "—" }
     public var uploadText: String { result?.uploadText ?? "—" }
     public var pingText: String { result?.pingText ?? "—" }
+
+    /// SF Symbol for the menu-bar icon: the brand bolt while testing, otherwise
+    /// the active connection type.
+    public var iconSystemName: String {
+        if isRunning { return "bolt.fill" }
+        switch connectionType {
+        case .wifi: return "wifi"
+        case .wired: return "cable.connector"
+        case .other: return "bolt.fill"
+        }
+    }
+
+    // MARK: Connection type
+
+    /// Update the current connection type (called by the connectivity monitor).
+    public func updateConnection(_ type: ConnectionType) {
+        connectionType = type
+    }
 
     // MARK: Running
 
