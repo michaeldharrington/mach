@@ -20,12 +20,17 @@ public final class ConnectivityMonitor {
     /// active interface type changes; hop to the main actor before touching UI.
     public func start(onChange: @escaping @Sendable (ConnectionType) -> Void) {
         monitor.pathUpdateHandler = { path in
-            // Check wired first: when both are connected (e.g. a laptop on a
-            // dock), macOS routes over Ethernet, so that's the "active" link.
+            // Inspect availableInterfaces rather than usesInterfaceType: when a
+            // VPN/tunnel is active the path's primary interface is the tunnel
+            // (type .other), which makes usesInterfaceType(.wifi/.wiredEthernet)
+            // report false even though the real link is Wi-Fi or Ethernet.
+            // availableInterfaces still lists the underlying physical interface.
+            // Prefer wired (macOS routes over Ethernet when both are connected).
+            let interfaceTypes = path.availableInterfaces.map(\.type)
             let type: ConnectionType
-            if path.usesInterfaceType(.wiredEthernet) {
+            if interfaceTypes.contains(.wiredEthernet) {
                 type = .wired
-            } else if path.usesInterfaceType(.wifi) {
+            } else if interfaceTypes.contains(.wifi) {
                 type = .wifi
             } else {
                 type = .other
