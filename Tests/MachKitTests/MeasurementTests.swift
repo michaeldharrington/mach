@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 @Test func mbpsConvertsBytesPerSecond() {
     // 12.5 MB in 1 s == 100 Mbps (12_500_000 * 8 / 1e6)

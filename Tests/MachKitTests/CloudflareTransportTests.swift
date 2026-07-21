@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 private let networkEnabled = ProcessInfo.processInfo.environment["NETSPEED_NETWORK_TESTS"] != nil
 

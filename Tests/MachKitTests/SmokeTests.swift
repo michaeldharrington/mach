@@ -1,5 +1,5 @@
 import Testing
-@testable import NetSpeedKit
+@testable import MachKit
 
 @Test func packageBuilds() {
     #expect(true)

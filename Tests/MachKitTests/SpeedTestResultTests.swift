@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 @Test func menuBarTextShowsRoundedDownload() {
     let r = SpeedTestResult(downloadMbps: 142.4, timestamp: Date(timeIntervalSince1970: 0))

@@ -1,5 +1,5 @@
 import SwiftUI
-import NetSpeedKit
+import MachKit
 
 struct MenuContentView: View {
     @ObservedObject var vm: SpeedTestViewModel
@@ -36,7 +36,7 @@ struct MenuContentView: View {
 
         Divider()
 
-        Button("Quit NetSpeed") { NSApplication.shared.terminate(nil) }
+        Button("Quit Mach") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }

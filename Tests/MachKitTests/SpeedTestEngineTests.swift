@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 private func makeConfig() -> SpeedTestConfig {
     // warmup 0 so the math in these tests measures from origin.

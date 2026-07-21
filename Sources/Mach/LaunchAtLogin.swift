@@ -1,7 +1,7 @@
 import ServiceManagement
 
 /// Thin wrapper over `SMAppService.mainApp` (macOS 13+) so the menu can show
-/// and toggle whether NetSpeed starts automatically at login.
+/// and toggle whether Mach starts automatically at login.
 enum LaunchAtLogin {
     static var isEnabled: Bool {
         SMAppService.mainApp.status == .enabled

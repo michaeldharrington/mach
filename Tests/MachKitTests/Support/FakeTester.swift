@@ -1,5 +1,5 @@
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 struct FakeTester: SpeedTester {
     let result: SpeedTestResult

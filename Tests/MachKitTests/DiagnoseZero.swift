@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 private let diagEnabled = ProcessInfo.processInfo.environment["NETSPEED_DIAG"] != nil
 

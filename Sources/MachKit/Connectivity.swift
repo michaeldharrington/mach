@@ -12,7 +12,7 @@ public enum ConnectionType: Sendable, Equatable {
 /// Thin wrapper over NWPathMonitor — integration code, not unit-tested.
 public final class ConnectivityMonitor {
     private let monitor = NWPathMonitor()
-    private let queue = DispatchQueue(label: "com.michaeldharrington.netspeed.connectivity")
+    private let queue = DispatchQueue(label: "com.michaeldharrington.mach.connectivity")
 
     public init() {}
 

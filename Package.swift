@@ -2,17 +2,17 @@
 import PackageDescription
 
 let package = Package(
-    name: "NetSpeed",
+    name: "Mach",
     platforms: [.macOS(.v13)],
     targets: [
-        .target(name: "NetSpeedKit"),
+        .target(name: "MachKit"),
         .executableTarget(
-            name: "NetSpeed",
-            dependencies: ["NetSpeedKit"]
+            name: "Mach",
+            dependencies: ["MachKit"]
         ),
         .testTarget(
-            name: "NetSpeedKitTests",
-            dependencies: ["NetSpeedKit"]
+            name: "MachKitTests",
+            dependencies: ["MachKit"]
         ),
     ]
 )

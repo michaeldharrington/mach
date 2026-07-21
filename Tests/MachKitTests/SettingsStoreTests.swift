@@ -1,9 +1,9 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 @Test func userDefaultsStoreRoundTripsSettings() throws {
-    let suite = "netspeed.tests.\(UUID().uuidString)"
+    let suite = "mach.tests.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
 

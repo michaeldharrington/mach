@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import NetSpeedKit
+@testable import MachKit
 
 @MainActor
 @Test func viewModelLoadsLastResultOnInit() {

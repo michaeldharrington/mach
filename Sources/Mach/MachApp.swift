@@ -1,6 +1,6 @@
 import SwiftUI
 import AppKit
-import NetSpeedKit
+import MachKit
 
 /// Forces "accessory" mode (no Dock icon) even when launched without an
 /// LSUIElement Info.plist, e.g. via `swift run`.
@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct NetSpeedApp: App {
+struct MachApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     @StateObject private var vm: SpeedTestViewModel
