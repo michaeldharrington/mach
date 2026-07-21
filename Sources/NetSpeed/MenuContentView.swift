@@ -4,6 +4,7 @@ import NetSpeedKit
 struct MenuContentView: View {
     @ObservedObject var vm: SpeedTestViewModel
     @State private var autoRefresh: Bool
+    @State private var launchAtLogin = LaunchAtLogin.isEnabled
 
     init(vm: SpeedTestViewModel, autoRefresh: Bool) {
         self.vm = vm
@@ -26,6 +27,11 @@ struct MenuContentView: View {
         Toggle("Auto-refresh", isOn: $autoRefresh)
             .onChange(of: autoRefresh) { newValue in
                 vm.setAutoRefresh(enabled: newValue)
+            }
+
+        Toggle("Launch at Login", isOn: $launchAtLogin)
+            .onChange(of: launchAtLogin) { newValue in
+                LaunchAtLogin.set(newValue)
             }
 
         Divider()
