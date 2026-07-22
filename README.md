@@ -55,13 +55,42 @@ Defaults (`SpeedTestConfig`):
 | Warmup ignored | 1s      |
 | Parallel streams | 4     |
 
+## Privacy & security
+
+- **What leaves your machine:** only the speed-test traffic itself — ~25 MB
+  downloaded from and uploaded to `speed.cloudflare.com` per run, over HTTPS.
+  No accounts, no analytics, no telemetry.
+- **What stays local:** your last result and settings live in `UserDefaults` on
+  this Mac. Nothing is uploaded.
+- **Sandboxed:** the bundle is built with the macOS App Sandbox and only holds
+  the `network.client` entitlement (outbound connections). See `Mach.entitlements`.
+
+## Signing
+
+`scripts/make-app.sh` signs the bundle automatically:
+
+- If a **Developer ID Application** certificate is installed, it signs with that.
+- Otherwise it signs **ad-hoc** (`-`), which runs fine on the machine that built it.
+
+Two caveats for ad-hoc / unsigned builds:
+
+- **Gatekeeper** may block a copied build — right-click the app → **Open** once to
+  approve it.
+- **Launch at Login** uses `SMAppService`, which only registers reliably for a
+  properly signed bundle. On an ad-hoc build the menu toggle will flip back to
+  off if registration is refused (by design — it reflects the real status).
+
+This repo ships **source only** — no notarized binary is distributed. Build your own.
+
 ## Project layout
 
 - `Sources/Mach/` — the SwiftUI menu bar app (`MachApp`, menu, Launch at Login).
 - `Sources/MachKit/` — testable core: transport, engine, measurement, view model,
   settings, connectivity. No UI, no `MenuBarExtra`.
 - `Tests/MachKitTests/` — unit tests for the core.
-- `scripts/make-app.sh` — builds `Mach.app` with an `LSUIElement` Info.plist.
+- `scripts/make-app.sh` — builds `Mach.app` with an `LSUIElement` Info.plist and
+  code-signs it (Developer ID if available, else ad-hoc).
+- `Mach.entitlements` — App Sandbox + `network.client`.
 
 ## Tests
 
@@ -70,9 +99,8 @@ swift test
 ```
 
 The suite uses fakes for the network transport, so it runs offline and fast.
-`Tests/MachKitTests/DiagnoseZero.swift` is a live diagnostic gated behind an env
-var — it hits the real network only when set:
+A few integration tests hit the real network and are gated behind an env var:
 
 ```sh
-NETSPEED_DIAG=1 swift test
+NETSPEED_NETWORK_TESTS=1 swift test
 ```

@@ -4,6 +4,12 @@ import Foundation
 
 private let networkEnabled = ProcessInfo.processInfo.environment["NETSPEED_NETWORK_TESTS"] != nil
 
+@Test
+func defaultConfigurationCapsRequestTimeout() {
+    let config = CloudflareTransport.defaultConfiguration
+    #expect(config.timeoutIntervalForRequest == 10)
+}
+
 @Test(.enabled(if: networkEnabled))
 func cloudflareReturnsPlausibleDownload() async throws {
     let transport = CloudflareTransport()

@@ -6,7 +6,15 @@ public struct CloudflareTransport: SpeedTestTransport {
     private static let base = "https://speed.cloudflare.com"
     private static let chunkBytes = 25_000_000   // 25 MB per request
 
-    public init(session: URLSession = .shared) {
+    /// URLSession configuration used by default: caps each request at 10s so a
+    /// stalled connection can't hang a test phase for the system default (60s).
+    public static var defaultConfiguration: URLSessionConfiguration {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 10
+        return config
+    }
+
+    public init(session: URLSession = URLSession(configuration: CloudflareTransport.defaultConfiguration)) {
         self.session = session
     }
 

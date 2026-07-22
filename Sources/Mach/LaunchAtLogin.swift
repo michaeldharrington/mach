@@ -7,19 +7,16 @@ enum LaunchAtLogin {
         SMAppService.mainApp.status == .enabled
     }
 
-    /// Registers or unregisters the app as a login item. Failures are logged
-    /// rather than surfaced — the toggle simply reflects the resulting status.
-    static func set(_ enabled: Bool) {
-        do {
-            if enabled {
-                if SMAppService.mainApp.status != .enabled {
-                    try SMAppService.mainApp.register()
-                }
-            } else if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
+    /// Registers or unregisters the app as a login item. Throws if the system
+    /// rejects the change (e.g. an unsigned build) so the caller can reflect the
+    /// real resulting status instead of the requested one.
+    static func apply(_ enabled: Bool) throws {
+        if enabled {
+            if SMAppService.mainApp.status != .enabled {
+                try SMAppService.mainApp.register()
             }
-        } catch {
-            NSLog("LaunchAtLogin: failed to set enabled=\(enabled): \(error)")
+        } else if SMAppService.mainApp.status == .enabled {
+            try SMAppService.mainApp.unregister()
         }
     }
 }

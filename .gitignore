@@ -2,3 +2,5 @@
 .superpowers/
 *.app
 .DS_Store
+docs/superpowers/
+.claude/

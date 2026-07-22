@@ -26,4 +26,22 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-echo "Built $APP"
+# Code-sign with the sandbox entitlements. Prefer a Developer ID identity if one
+# is installed (so Launch at Login registers reliably); otherwise fall back to
+# an ad-hoc signature, which is enough to run the app on this machine.
+IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null \
+  | grep -o '"Developer ID Application: [^"]*"' | head -1 | tr -d '"' || true)
+if [ -z "$IDENTITY" ]; then
+  IDENTITY="-"
+  echo "No Developer ID cert found — signing ad-hoc (Launch at Login may not register)."
+else
+  echo "Signing with: $IDENTITY"
+fi
+
+codesign --force --options runtime \
+  --entitlements Mach.entitlements \
+  --sign "$IDENTITY" \
+  "$APP"
+
+codesign --verify --verbose "$APP"
+echo "Built and signed $APP"

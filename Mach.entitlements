@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Run in the App Sandbox: the app only needs outbound network access. -->
+  <key>com.apple.security.app-sandbox</key><true/>
+  <!-- Outbound connections to Cloudflare's speed-test endpoints. -->
+  <key>com.apple.security.network.client</key><true/>
+</dict>
+</plist>

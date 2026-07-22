@@ -31,7 +31,14 @@ struct MenuContentView: View {
 
         Toggle("Launch at Login", isOn: $launchAtLogin)
             .onChange(of: launchAtLogin) { newValue in
-                LaunchAtLogin.set(newValue)
+                // Reflect the real resulting status: if registration fails
+                // (e.g. unsigned build) the toggle snaps back instead of
+                // showing "on" while nothing was registered.
+                launchAtLogin = loginItemDisplayState(
+                    desired: newValue,
+                    apply: LaunchAtLogin.apply,
+                    readStatus: { LaunchAtLogin.isEnabled }
+                )
             }
 
         Divider()
