@@ -30,6 +30,15 @@ import Foundation
     #expect(r.menuBarText == "142↓")
 }
 
+@Test func subMegabitSpeedsShowADecimalInsteadOfZero() {
+    // A real-but-slow measurement must be distinguishable from failure.
+    let r = SpeedTestResult(downloadMbps: 0.44, uploadMbps: 0.06,
+                            timestamp: Date(timeIntervalSince1970: 0))
+    #expect(r.menuBarText == "0.4↓")
+    #expect(r.downloadText == "0.4 Mbps")
+    #expect(r.uploadText == "0.1 Mbps")
+}
+
 @Test func nonFiniteMetricsRenderAsDash() {
     let r = SpeedTestResult(downloadMbps: .nan, uploadMbps: .infinity,
                             latencyMs: .nan, timestamp: Date(timeIntervalSince1970: 0))

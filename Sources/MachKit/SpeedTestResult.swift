@@ -23,7 +23,7 @@ public extension SpeedTestResult {
     /// Compact text shown in the menu bar next to the bolt icon, e.g. "142↓".
     var menuBarText: String {
         guard let d = downloadMbps, d.isFinite else { return "—" }
-        return "\(Int(d.rounded()))↓"
+        return "\(Self.speedText(d))↓"
     }
 
     var downloadText: String { Self.mbpsText(downloadMbps) }
@@ -36,6 +36,12 @@ public extension SpeedTestResult {
 
     private static func mbpsText(_ value: Double?) -> String {
         guard let v = value, v.isFinite else { return "—" }
-        return "\(Int(v.rounded())) Mbps"
+        return "\(Self.speedText(v)) Mbps"
+    }
+
+    /// Sub-megabit readings keep one decimal so a slow-but-working link never
+    /// displays as "0", which would be indistinguishable from a broken test.
+    private static func speedText(_ v: Double) -> String {
+        v < 0.95 ? String(format: "%.1f", v) : "\(Int(v.rounded()))"
     }
 }

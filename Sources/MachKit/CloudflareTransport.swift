@@ -25,6 +25,7 @@ public struct CloudflareTransport: SpeedTestTransport {
         for _ in 0..<count {
             let start = clock.now
             let (_, response) = try await session.data(from: url)
+            try Self.validate(response)
             let elapsed = clock.now - start
             let rtt = Double(elapsed.components.seconds)
                     + Double(elapsed.components.attoseconds) / 1e18
@@ -37,7 +38,8 @@ public struct CloudflareTransport: SpeedTestTransport {
     public func downloadSamples(duration: TimeInterval, parallel: Int) async throws -> [ThroughputSample] {
         let url = URL(string: "\(Self.base)/__down?bytes=\(Self.chunkBytes)")!
         return try await measure(duration: duration, parallel: parallel) {
-            let (data, _) = try await session.data(from: url)
+            let (data, response) = try await session.data(from: url)
+            try Self.validate(response)
             return data.count
         }
     }
@@ -49,13 +51,17 @@ public struct CloudflareTransport: SpeedTestTransport {
         let request = req
         let payload = Data(count: Self.chunkBytes)
         return try await measure(duration: duration, parallel: parallel) {
-            _ = try await session.upload(for: request, from: payload)
+            let (_, response) = try await session.upload(for: request, from: payload)
+            try Self.validate(response)
             return payload.count
         }
     }
 
     /// Run `transfer` repeatedly across `parallel` tasks until `duration` elapses,
     /// recording a cumulative-bytes/elapsed sample after each completed transfer.
+    /// A worker whose transfer fails (e.g. Cloudflare rate-limits mid-phase)
+    /// stops but keeps what it already measured; the phase only fails when no
+    /// transfer completed at all.
     private func measure(duration: TimeInterval,
                          parallel: Int,
                          transfer: @escaping @Sendable () async throws -> Int) async throws -> [ThroughputSample] {
@@ -64,21 +70,43 @@ public struct CloudflareTransport: SpeedTestTransport {
         let start = clock.now
         let deadline = start.advanced(by: .seconds(duration))
 
-        try await withThrowingTaskGroup(of: Void.self) { group in
+        await withTaskGroup(of: Void.self) { group in
             for _ in 0..<parallel {
                 group.addTask {
                     while clock.now < deadline {
-                        let bytes = try await transfer()
-                        let d = clock.now - start
-                        let elapsed = Double(d.components.seconds)
-                                    + Double(d.components.attoseconds) / 1e18
-                        await accumulator.add(bytes: bytes, at: elapsed)
+                        do {
+                            let bytes = try await transfer()
+                            let d = clock.now - start
+                            let elapsed = Double(d.components.seconds)
+                                        + Double(d.components.attoseconds) / 1e18
+                            await accumulator.add(bytes: bytes, at: elapsed)
+                        } catch {
+                            await accumulator.note(error)
+                            return
+                        }
                     }
                 }
             }
-            try await group.waitForAll()
+            await group.waitForAll()
         }
-        return await accumulator.samples()
+        let samples = await accumulator.samples()
+        // A phase in which nothing was transferred is a failure ("—" in the
+        // UI), not a 0 Mbps measurement.
+        guard samples.count > 1 else {
+            throw await accumulator.firstError() ?? URLError(.zeroByteResource)
+        }
+        return samples
+    }
+
+    /// Rejects responses whose bytes must not count as measurement data —
+    /// e.g. Cloudflare rate-limit or challenge pages instead of test payload.
+    private static func validate(_ response: URLResponse) throws {
+        guard let http = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
     }
 
     private static func serverTimingMs(_ response: URLResponse?) -> Double? {
@@ -100,11 +128,18 @@ public struct CloudflareTransport: SpeedTestTransport {
 private actor ByteAccumulator {
     private var total = 0
     private var collected: [ThroughputSample] = []
+    private var error: Error?
 
     func add(bytes: Int, at elapsed: TimeInterval) {
         total += bytes
         collected.append(ThroughputSample(cumulativeBytes: total, elapsed: elapsed))
     }
+
+    func note(_ e: Error) {
+        if error == nil { error = e }
+    }
+
+    func firstError() -> Error? { error }
 
     func samples() -> [ThroughputSample] {
         // Prepend an origin so steadyStateMbps has a clean baseline.

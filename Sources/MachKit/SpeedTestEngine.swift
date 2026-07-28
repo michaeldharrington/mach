@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Anything that can run a full speed test. Lets the view model be tested with a fake.
 public protocol SpeedTester: Sendable {
@@ -20,7 +21,7 @@ public struct SpeedTestEngine: SpeedTester {
 
     public func run(onPhase: @Sendable @escaping (SpeedTestPhase) -> Void = { _ in }) async -> SpeedTestResult {
         onPhase(.latency)
-        let latency = await attempt {
+        let latency = await attempt("latency") {
             networkLatencyMs(samples: try await transport.pingSamples(count: config.pingCount))
         }
         if Task.isCancelled {
@@ -29,7 +30,7 @@ public struct SpeedTestEngine: SpeedTester {
         }
 
         onPhase(.download)
-        let download = await attempt {
+        let download = await attempt("download") {
             steadyStateMbps(
                 samples: try await transport.downloadSamples(duration: config.testDuration,
                                                              parallel: config.parallel),
@@ -41,7 +42,7 @@ public struct SpeedTestEngine: SpeedTester {
         }
 
         onPhase(.upload)
-        let upload = await attempt {
+        let upload = await attempt("upload") {
             steadyStateMbps(
                 samples: try await transport.uploadSamples(duration: config.testDuration,
                                                            parallel: config.parallel),
@@ -55,8 +56,17 @@ public struct SpeedTestEngine: SpeedTester {
                                timestamp: now())
     }
 
-    /// Run a throwing producer; on any error (including cancellation) yield nil.
-    private func attempt(_ work: () async throws -> Double) async -> Double? {
-        try? await work()
+    private static let log = Logger(subsystem: "com.michaeldharrington.mach",
+                                    category: "engine")
+
+    /// Run a throwing producer; on any error (including cancellation) yield
+    /// nil, so the phase renders as "—" rather than a made-up number.
+    private func attempt(_ phase: StaticString, _ work: () async throws -> Double) async -> Double? {
+        do {
+            return try await work()
+        } catch {
+            Self.log.warning("\(phase, privacy: .public) phase failed: \(error, privacy: .public)")
+            return nil
+        }
     }
 }

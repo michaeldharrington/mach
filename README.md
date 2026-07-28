@@ -55,6 +55,13 @@ Defaults (`SpeedTestConfig`):
 | Warmup ignored | 1s      |
 | Parallel streams | 4     |
 
+Only 2xx responses count as measurement data. Cloudflare rate-limits the
+download endpoint by volume (HTTP 429 with a 1-byte body, `Retry-After` up to
+~an hour), and heavy use — e.g. frequent auto-refresh — can trip it. When the
+limit trips mid-test, the chunks that completed still produce a reading; when
+a whole phase is limited it shows **—** rather than a bogus 0 and logs the
+error under subsystem `com.michaeldharrington.mach` (visible in Console).
+
 ## Privacy & security
 
 - **What leaves your machine:** only the speed-test traffic itself — ~25 MB
